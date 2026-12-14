@@ -1,6 +1,6 @@
 {
   "name": "consejo-agentes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Panel naranja y negro, al costado del chat, con un cuadrante por cada sesión de Claude que coordina una sesión principal",
   "author": { "name": "Gurizzo", "url": "https://gurizzo.github.io/Portfolio/" },
   "homepage": "https://github.com/Gurizzo/consejo-agentes",

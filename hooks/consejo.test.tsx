@@ -47,3 +47,4 @@ test('el panel muestra el error guardado, por ejemplo si falta estado.json', asy
   expect((await ui.find({ type: 'Text', text: /estado\.json/ }))?.text).toBe('No pude leer estado.json')
   await ui.unmount()
 })
+

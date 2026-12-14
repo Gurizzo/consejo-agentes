@@ -98,38 +98,41 @@
     <div class="franjas abajo"></div>
   </main>
 <script>
-  const D = window.DATOS || { sesiones: [] }
+  // Solo texto: un campo con otro tipo (número, objeto, lista) se muestra vacío o se convierte.
+  const txt = v => typeof v === 'string' ? v : typeof v === 'number' && isFinite(v) ? String(v) : ''
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}
+  const D = obj(window.DATOS)
   const rotulos = { trabajando: '審議中 TRABAJANDO', listo: '可決 PR LISTO', te_necesita: '警報 TE NECESITA', esperando: '待機 EN ESPERA', libre: 'LIBRE' }
-  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  const esc = t => txt(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   if (window.APAGADO) document.getElementById('consejo').classList.add('apagado')
-  const ses = (D.sesiones || []).slice(0, 4)
+  const ses = (Array.isArray(D.sesiones) ? D.sesiones : []).filter(s => s && typeof s === 'object' && !Array.isArray(s)).slice(0, 4)
   const total = ses.length
   while (ses.length < 4) ses.push({ nombre: 'LIBRE', estado: 'libre', detalle: 'sin sesión asignada' })
-  const o = D.orden || {}
+  const o = obj(D.orden), po = obj(D.po)
   document.getElementById('datos').innerHTML =
-    `<b>CODE:${esc(o.codigo || '------')}</b><br>PEDIDO: ${esc(o.pedido || '—')}<br>SESIONES: ${total} / 4<br>PRIORIDAD: ${esc(o.prioridad || '—')}`
+    `<b>CODE:${esc(txt(o.codigo) || '------')}</b><br>PEDIDO: ${esc(txt(o.pedido) || '—')}<br>SESIONES: ${total} / 4<br>PRIORIDAD: ${esc(txt(o.prioridad) || '—')}`
   const trabajan = ses.some(s => s.estado === 'trabajando'), necesita = ses.some(s => s.estado === 'te_necesita')
   const sello = document.getElementById('sello')
   sello.textContent = necesita ? '警報' : trabajan ? '審議中' : '可決'
   if (necesita) sello.classList.add('alarma')
   if (necesita || trabajan) sello.classList.add('activo')
-  document.getElementById('po-estado').textContent = '待機 ' + ((D.po && D.po.estado) || 'esperando').toUpperCase()
-  document.getElementById('po-detalle').textContent = (D.po && D.po.detalle) || ''
+  document.getElementById('po-estado').textContent = '待機 ' + (txt(po.estado) || 'esperando').toUpperCase()
+  document.getElementById('po-detalle').textContent = txt(po.detalle)
   const cont = document.getElementById('sesiones')
   ses.forEach((s, i) => {
     const a = document.createElement('article')
-    a.className = `sesion ${i % 2 ? 'der' : 'izq'} ${rotulos[s.estado] ? s.estado : 'esperando'}`
-    a.innerHTML = `<div class="rotulo">${esc(rotulos[s.estado] || rotulos.esperando)}</div><h3>${esc(s.nombre)} · ${i + 2}</h3>` +
-      (s.detalle ? `<p>${esc(s.detalle)}</p>` : '') + (s.etiqueta ? `<p class="tag">${esc(s.etiqueta)}</p>` : '')
+    a.className = `sesion ${i % 2 ? 'der' : 'izq'} ${Object.hasOwn(rotulos, txt(s.estado)) ? txt(s.estado) : 'esperando'}`
+    a.innerHTML = `<div class="rotulo">${esc(Object.hasOwn(rotulos, txt(s.estado)) ? rotulos[txt(s.estado)] : rotulos.esperando)}</div><h3>${esc(txt(s.nombre) || 'sin nombre')} · ${i + 2}</h3>` +
+      (txt(s.detalle) ? `<p>${esc(s.detalle)}</p>` : '') + (txt(s.etiqueta) ? `<p class="tag">${esc(s.etiqueta)}</p>` : '')
     cont.appendChild(a)
   })
   const hechas = ses.filter(s => s.estado === 'listo').length
   document.getElementById('progreso').style.width = (total ? Math.round(100 * hechas / total) : 0) + '%'
-  const F = String(window.FIRMA || '').trim().toUpperCase()
+  const F = txt(window.FIRMA).trim().toUpperCase()
   document.getElementById('firma-emblema').textContent = F || 'CONSEJO'
   document.getElementById('firma-po').textContent = F ? 'PO · ' + F : 'PO'
   document.getElementById('firma-barra').innerHTML = '支援 &nbsp; ' + esc(F ? F + ' HUB' : 'HUB') + ' &nbsp; 待命'
-  document.getElementById('pie').textContent = (F ? F + ' HUB' : 'HUB') + ' // AGENT COUNCIL · ' + (D.actualizado || '')
+  document.getElementById('pie').textContent = (F ? F + ' HUB' : 'HUB') + ' // AGENT COUNCIL · ' + txt(D.actualizado)
 </script>
 </body>
 </html>

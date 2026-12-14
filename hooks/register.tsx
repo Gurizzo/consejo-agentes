@@ -3,6 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { EstadoConsejo } from '../types'
 import { cantidadEscenas, escenaDemo } from './demo'
+import { abreviar, armarHtml, normalizarEstado } from './html'
 
 // Panel "Consejo de agentes": un cuadrante por cada sesión que coordina una sesión
 // principal (el PO). El PO escribe estado.json en la carpeta del estado. Cuando
@@ -53,7 +54,7 @@ const version = atom({ plugin: 'consejo-agentes', key: 'version' } as const, 0, 
 // Modo demo prendido con /consejo demo (además de la opción `demo`).
 const demoPorComando = atom({ plugin: 'consejo-agentes', key: 'demo' } as const, false, { shape: 'demo-1' })
 
-type Rutas = { carpeta: string; render: string; navegador: string | null; windows: boolean }
+type Rutas = { carpeta: string; render: string; navegador: string | null; windows: boolean; inicio: string }
 
 // Las dos capturas (normal y apagada) en base64; se rearman al recargar el mod.
 let imagenes: [string | null, string | null] = [null, null]
@@ -86,7 +87,10 @@ async function calcularRutas($: EngineInterface, opciones: Opciones): Promise<Ru
       }
     }
   }
-  return { carpeta, render: `${carpeta}/render`, navegador, windows }
+  // $.process.run no usa shell, pero en Windows un .bat o .cmd como ejecutable igual
+  // pasa por cmd.exe: ahí solo se acepta un .exe.
+  if (navegador && windows && !/\.exe$/i.test(navegador)) navegador = null
+  return { carpeta, render: `${carpeta}/render`, navegador, windows, inicio }
 }
 
 function medidaDeCaptura() {
@@ -105,11 +109,7 @@ async function capturar(
   apagado: boolean,
   medida: { ancho: number; alto: number },
 ) {
-  const json = JSON.stringify(datos).replace(/</g, '\\u003c')
-  const html = plantilla.replace(
-    '<!--DATOS-->',
-    `<script>window.DATOS=${json};window.APAGADO=${apagado};window.FIRMA=${JSON.stringify(firma).replace(/</g, '\\u003c')}</script>`,
-  )
+  const html = armarHtml(plantilla, datos, apagado, firma)
   const nombre = `panel-${apagado ? 1 : 0}`
   await $.fs.write(`${r.render}/${nombre}.html`, html)
   const png = `${r.render}/${nombre}.png`
@@ -150,7 +150,7 @@ async function actualizarPanel($: EngineInterface, opciones: Opciones) {
   if (!r.navegador) {
     await update($, estado, anterior => ({
       ...anterior,
-      error: 'No encontré Edge, Chrome ni Chromium. Indicá la ruta en la opción «navegador».',
+      error: 'No encontré Edge, Chrome ni Chromium. Indicá la ruta en la opción «navegador» (en Windows, un .exe).',
     }))
     return
   }
@@ -166,7 +166,7 @@ async function actualizarPanel($: EngineInterface, opciones: Opciones) {
     } catch {
       await update($, estado, anterior => ({
         ...anterior,
-        error: `No pude leer ${r.carpeta}/estado.json. Probá /consejo demo para ver un ejemplo.`,
+        error: `No pude leer ${abreviar(r.carpeta, r.inicio)}/estado.json. Probá /consejo demo para ver un ejemplo.`,
       }))
       return
     }
@@ -176,8 +176,7 @@ async function actualizarPanel($: EngineInterface, opciones: Opciones) {
   const claveMedida = `${medida.ancho}x${medida.alto}`
   if (texto === ultimoTexto && claveMedida === ultimaMedida && imagenes[0]) return
   try {
-    const datos = JSON.parse(texto) as EstadoConsejo
-    if (!Array.isArray(datos.sesiones)) datos.sesiones = []
+    const datos = normalizarEstado(JSON.parse(texto))
     await update($, estado, () => datos)
     const plantilla = await $.fs.read(`${$.plugin.root}/assets/plantilla.html`)
     const normal = await capturar($, r, plantilla, datos, opciones.firma, false, medida)

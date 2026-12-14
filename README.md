@@ -30,21 +30,15 @@ Estados de cada sesión:
 
 ## Instalación
 
-En una sesión de Claude Code en la terminal:
-
-```
-/plugin install consejo-agentes --marketplace Gurizzo/consejo-agentes
-```
-
-Respondé `y` para agregar el marketplace y elegí el alcance (usuario, recomendado). Desde una consola:
+Desde una consola (PowerShell, Terminal o la de tu sistema), con Claude Code instalado:
 
 ```
 claude plugin install consejo-agentes --marketplace Gurizzo/consejo-agentes
 ```
 
-En la app de escritorio, donde `/plugin` no está: botón **+** junto al cuadro de mensaje → **Plugins** → **Add marketplace** con `Gurizzo/consejo-agentes` → **Add plugin**.
+Agrega este repo como marketplace e instala el mod para tu usuario. Se carga en las sesiones que abras después.
 
-**Requisitos:** Claude Code con soporte de mods y un navegador Chromium instalado (Edge viene con Windows; en macOS o Linux, Chrome o Chromium). Si está en un lugar raro, indicá la ruta en la opción `navegador`.
+**Requisitos:** Claude Code con soporte de mods y un navegador Chromium instalado (Edge viene con Windows; en macOS o Linux, Chrome o Chromium). Si está en un lugar raro, indicá la ruta en la opción `navegador`: el mod va a **ejecutar ese programa**, así que poné solo la ruta a un navegador de confianza.
 
 ## Uso
 
@@ -63,7 +57,7 @@ Se cambian en la configuración del plugin (`/config` o la pantalla que aparece 
 | `carpeta` | vacío | carpeta donde está `estado.json` |
 | `demo` | `false` | muestra sesiones inventadas que van cambiando de estado |
 | `firma` | `CONSEJO` | nombre del emblema, del PO y del pie del panel |
-| `navegador` | vacío | ruta a Edge, Chrome o Chromium; vacío = se busca solo |
+| `navegador` | vacío | ruta a Edge, Chrome o Chromium; vacío = se busca solo. **Ojo:** el mod ejecuta el programa que pongas acá; en Windows solo acepta un `.exe` |
 
 **Carpeta del estado**, en este orden:
 1. la opción `carpeta` (acepta `~`, por ejemplo `~/proyectos/consejo`);
