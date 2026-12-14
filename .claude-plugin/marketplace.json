@@ -1,0 +1,15 @@
+{
+  "name": "consejo-agentes",
+  "owner": {
+    "name": "Gurizzo"
+  },
+  "metadata": {
+    "description": "Panel Consejo de agentes para Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "consejo-agentes",
+      "source": "./"
+    }
+  ]
+}

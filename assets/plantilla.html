@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Consejo de agentes</title>
+<!--DATOS-->
+<style>
+  :root { --naranja: #ff8a1f; --naranja-osc: #7a3a00; --celeste: #5ab8e8; --verde: #3fd17a; --rojo: #ff3b30; --fondo: #050302; --linea-verde: #2f8a5c; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--fondo); }
+  body { color: var(--naranja); font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; padding: 0; }
+  .consejo { position: relative; width: 100vw; min-height: 100vh; display: flex; flex-direction: column; border: 2px solid var(--naranja); padding: 18px 16px 12px;
+    background: repeating-linear-gradient(to bottom, rgba(255,138,31,.05) 0 1px, transparent 1px 3px), var(--fondo); overflow: hidden; }
+  .franjas { height: 14px; margin: -18px -16px 14px; background: repeating-linear-gradient(-45deg, var(--naranja) 0 10px, #000 10px 20px); opacity: .55; }
+  .franjas.abajo { margin: 12px -16px -12px; }
+  .cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; }
+  .cabecera > :first-child { justify-self: start; min-width: 0; overflow-wrap: anywhere; }
+  .cabecera > :last-child { justify-self: end; }
+  .bloque-titulo { border-top: 3px double var(--linea-verde); border-bottom: 3px double var(--linea-verde); padding: 4px 6px; }
+  .kanji { font-family: "Yu Mincho", "MS Mincho", serif; font-size: 34px; font-weight: 900; letter-spacing: 8px; line-height: 1; }
+  .kanji small { font-family: inherit; font-size: 11px; letter-spacing: 2px; display: block; margin-top: 4px; }
+  .datos { font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.5; margin-top: 8px; }
+  .datos b { font-size: 22px; letter-spacing: 1px; }
+  .emblema { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .emblema figcaption { font-family: Georgia, serif; font-weight: 900; font-size: 18px; letter-spacing: 4px; }
+  .emblema small { display: block; font-family: Consolas, monospace; font-weight: 400; font-size: 8px; letter-spacing: 1px; max-width: 140px; margin-top: 2px; }
+  .estado-general { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .sello { border: 3px double var(--naranja); padding: 6px 14px; font-family: "Yu Mincho", "MS Mincho", serif; font-size: 26px; font-weight: 900; }
+  .sello.alarma { color: var(--rojo); border-color: var(--rojo); }
+  .apagado .sello.activo { opacity: .25; }
+  .po { margin: 14px auto 0; width: 78%; border: 3px solid var(--naranja); clip-path: polygon(0 0, 100% 0, 100% 78%, 88% 100%, 12% 100%, 0 78%);
+    padding: 8px 12px 22px; text-align: center; background: #120800; }
+  .po h2 { font-size: 26px; letter-spacing: 3px; }
+  .po .fila { margin-top: 6px; border: 2px solid var(--naranja); padding: 6px; font-weight: 700; letter-spacing: 2px; font-size: 15px; }
+  .po .fila.activa { background: var(--celeste); color: #04121c; border-color: var(--celeste); }
+  .po .detalle { margin-top: 6px; font-size: 12px; }
+  .sesiones { position: relative; flex: 1; grid-auto-rows: 1fr; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: Georgia, serif; font-size: 22px; font-weight: 900;
+    letter-spacing: 3px; z-index: 2; background: var(--fondo); padding: 2px 8px; border: 2px solid var(--naranja); }
+  .sesion { min-height: 118px; padding: 10px 12px; color: #04121c; border: 3px solid var(--naranja); }
+  .sesion.izq { clip-path: polygon(0 0, 62% 0, 100% 34%, 100% 100%, 0 100%); }
+  .sesion.der { clip-path: polygon(38% 0, 100% 0, 100% 100%, 0 100%, 0 34%); text-align: right; }
+  .sesion .rotulo { font-family: Consolas, monospace; font-size: 10px; letter-spacing: 1px; }
+  .sesion h3 { font-size: 22px; letter-spacing: 2px; margin-top: 18px; }
+  .sesion p { font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .sesion .tag { font-family: Consolas, monospace; font-size: 11px; letter-spacing: 1px; overflow-wrap: anywhere; font-weight: 400; }
+  .trabajando { background: var(--celeste); }
+  .apagado .trabajando { background: #1d4a63; color: #a8dcf5; }
+  .listo { background: var(--verde); }
+  .te_necesita { background: var(--rojo); color: #fff; }
+  .apagado .te_necesita { background: #5a0d05; }
+  .esperando { background: #2a1404; color: var(--naranja); }
+  .libre { background: #140a02; color: var(--naranja-osc); border-style: dashed; }
+  .barra-apoyo { margin-top: 14px; border: 2px solid var(--naranja); padding: 6px; text-align: center; font-weight: 800; letter-spacing: 3px; font-size: 15px; }
+  .progreso { margin-top: 10px; height: 8px; border: 1px solid var(--naranja-osc); }
+  .progreso div { height: 100%; background: var(--naranja); }
+  .pie { text-align: center; font-family: Consolas, monospace; font-size: 12px; letter-spacing: 3px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <main class="consejo" id="consejo">
+    <div class="franjas"></div>
+    <header class="cabecera">
+      <div>
+        <div class="bloque-titulo kanji">指令<small>ORDEN EN CURSO</small></div>
+        <div class="datos" id="datos"></div>
+      </div>
+      <figure class="emblema">
+        <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+          <polygon points="60,4 110,32 110,88 60,116 10,88 10,32" fill="none" stroke="#ff8a1f" stroke-width="4"/>
+          <polygon points="60,14 100,37 100,83 60,106" fill="#ff8a1f" opacity=".18"/>
+          <line x1="60" y1="4" x2="60" y2="116" stroke="#ff8a1f" stroke-width="2"/>
+          <polygon points="32,46 42,26 52,42 68,42 78,26 88,46 86,74 60,92 34,74" fill="#050302" stroke="#ff8a1f" stroke-width="3"/>
+          <polygon points="42,56 54,58 46,64" fill="#5ab8e8"/>
+          <polygon points="78,56 66,58 74,64" fill="#5ab8e8"/>
+          <polygon points="56,72 64,72 60,77" fill="#ff8a1f"/>
+        </svg>
+        <figcaption><span id="firma-emblema">CONSEJO</span><small>LOS AGENTES TRABAJAN · EL GATO SUPERVISA</small></figcaption>
+      </figure>
+      <div class="estado-general">
+        <div class="bloque-titulo kanji">状態<small>ESTADO</small></div>
+        <div class="sello" id="sello"></div>
+      </div>
+    </header>
+
+    <section class="po">
+      <h2 id="firma-po">PO</h2>
+      <div class="fila">COORDINANDO</div>
+      <div class="fila activa" id="po-estado"></div>
+      <div class="detalle" id="po-detalle"></div>
+    </section>
+
+    <section class="sesiones" id="sesiones"><div class="centro">CONSEJO</div></section>
+
+    <div class="barra-apoyo" id="firma-barra">支援 &nbsp; HUB &nbsp; 待命</div>
+    <div class="progreso"><div id="progreso"></div></div>
+    <div class="pie" id="pie">HUB // AGENT COUNCIL</div>
+    <div class="franjas abajo"></div>
+  </main>
+<script>
+  const D = window.DATOS || { sesiones: [] }
+  const rotulos = { trabajando: '審議中 TRABAJANDO', listo: '可決 PR LISTO', te_necesita: '警報 TE NECESITA', esperando: '待機 EN ESPERA', libre: 'LIBRE' }
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  if (window.APAGADO) document.getElementById('consejo').classList.add('apagado')
+  const ses = (D.sesiones || []).slice(0, 4)
+  const total = ses.length
+  while (ses.length < 4) ses.push({ nombre: 'LIBRE', estado: 'libre', detalle: 'sin sesión asignada' })
+  const o = D.orden || {}
+  document.getElementById('datos').innerHTML =
+    `<b>CODE:${esc(o.codigo || '------')}</b><br>PEDIDO: ${esc(o.pedido || '—')}<br>SESIONES: ${total} / 4<br>PRIORIDAD: ${esc(o.prioridad || '—')}`
+  const trabajan = ses.some(s => s.estado === 'trabajando'), necesita = ses.some(s => s.estado === 'te_necesita')
+  const sello = document.getElementById('sello')
+  sello.textContent = necesita ? '警報' : trabajan ? '審議中' : '可決'
+  if (necesita) sello.classList.add('alarma')
+  if (necesita || trabajan) sello.classList.add('activo')
+  document.getElementById('po-estado').textContent = '待機 ' + ((D.po && D.po.estado) || 'esperando').toUpperCase()
+  document.getElementById('po-detalle').textContent = (D.po && D.po.detalle) || ''
+  const cont = document.getElementById('sesiones')
+  ses.forEach((s, i) => {
+    const a = document.createElement('article')
+    a.className = `sesion ${i % 2 ? 'der' : 'izq'} ${rotulos[s.estado] ? s.estado : 'esperando'}`
+    a.innerHTML = `<div class="rotulo">${esc(rotulos[s.estado] || rotulos.esperando)}</div><h3>${esc(s.nombre)} · ${i + 2}</h3>` +
+      (s.detalle ? `<p>${esc(s.detalle)}</p>` : '') + (s.etiqueta ? `<p class="tag">${esc(s.etiqueta)}</p>` : '')
+    cont.appendChild(a)
+  })
+  const hechas = ses.filter(s => s.estado === 'listo').length
+  document.getElementById('progreso').style.width = (total ? Math.round(100 * hechas / total) : 0) + '%'
+  const F = String(window.FIRMA || '').trim().toUpperCase()
+  document.getElementById('firma-emblema').textContent = F || 'CONSEJO'
+  document.getElementById('firma-po').textContent = F ? 'PO · ' + F : 'PO'
+  document.getElementById('firma-barra').innerHTML = '支援 &nbsp; ' + esc(F ? F + ' HUB' : 'HUB') + ' &nbsp; 待命'
+  document.getElementById('pie').textContent = (F ? F + ' HUB' : 'HUB') + ' // AGENT COUNCIL · ' + (D.actualizado || '')
+</script>
+</body>
+</html>

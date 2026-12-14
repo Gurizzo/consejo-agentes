@@ -1,0 +1,37 @@
+{
+  "name": "consejo-agentes",
+  "version": "1.0.0",
+  "description": "Panel naranja y negro, al costado del chat, con un cuadrante por cada sesión de Claude que coordina una sesión principal",
+  "author": { "name": "Gurizzo", "url": "https://gurizzo.github.io/Portfolio/" },
+  "homepage": "https://github.com/Gurizzo/consejo-agentes",
+  "repository": "https://github.com/Gurizzo/consejo-agentes",
+  "license": "MIT",
+  "keywords": ["panel", "sesiones", "coordinacion", "mod"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "carpeta": {
+      "type": "string",
+      "title": "Carpeta del estado",
+      "description": "Carpeta donde está estado.json. Vacío: la variable CONSEJO_AGENTES_CARPETA o, si no está, ~/.claude/consejo",
+      "default": ""
+    },
+    "demo": {
+      "type": "boolean",
+      "title": "Modo demo",
+      "description": "Muestra sesiones inventadas que cambian de estado, sin leer estado.json",
+      "default": false
+    },
+    "firma": {
+      "type": "string",
+      "title": "Firma",
+      "description": "Nombre que aparece en el emblema, el PO y el pie del panel",
+      "default": "CONSEJO"
+    },
+    "navegador": {
+      "type": "string",
+      "title": "Navegador",
+      "description": "Ruta a Edge, Chrome o Chromium para dibujar el panel. Vacío: se busca solo",
+      "default": ""
+    }
+  }
+}

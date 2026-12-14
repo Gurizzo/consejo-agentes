@@ -1,0 +1,5 @@
+.claude-plugin/types/
+render/
+*.log
+.DS_Store
+node_modules/
