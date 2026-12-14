@@ -4,9 +4,9 @@ Mod de Claude Code (plugin de *function hooks*): un panel al costado del chat co
 
 ## Cómo probar
 - `claude plugin validate .` — manifiesto, marketplace, módulo y tipos. Tiene que pasar sin errores (el aviso de «hosts not declared» es esperable: el mod no usa la red).
-- `claude plugin test .` — corre `hooks/*.test.tsx` contra el motor.
+- `claude plugin test .` — corre `hooks/*.test.ts(x)` contra el motor.
 - `claude --plugin-dir .` — abre una sesión con el mod cargado desde la carpeta (se recarga al guardar). Probar `/consejo demo` y, con `CONSEJO_AGENTES_CARPETA` apuntando a una carpeta temporal, un `estado.json` de prueba.
-- Instalación real: `claude plugin marketplace add <esta carpeta>` + `claude plugin install consejo-agentes@consejo-agentes`, o desde GitHub con la línea del README.
+- Instalación real (probada el 14/12/2026 en una configuración limpia, con `CLAUDE_CONFIG_DIR` apuntando a una carpeta temporal): `claude plugin install consejo-agentes --marketplace Gurizzo/consejo-agentes`. Es la única línea que va en el README. `/plugin install …` no se puede probar sin pantalla (`claude -p` responde que `/plugin` no está disponible).
 - Probar también con el panel angosto (tamaño celular no aplica: es un panel de escritorio/terminal, pero no debe quedar con scroll horizontal).
 
 ## Estructura
@@ -17,6 +17,7 @@ Mod de Claude Code (plugin de *function hooks*): un panel al costado del chat co
 - `hooks/hooks.json` — nombra el módulo.
 - `hooks/register.tsx` — el mod: lee el estado, captura con el navegador, dibuja el panel, comando `/consejo` (`demo`, `acerca`).
 - `hooks/demo.ts` — escenas inventadas del modo demo.
+- `hooks/html.ts` — normaliza `estado.json` y arma la página del panel (`hooks/html.test.ts` lo prueba).
 - `hooks/consejo.test.tsx` — pruebas.
 - `types/index.d.ts` — formato de `estado.json` y valores de `$.state`.
 - `assets/plantilla.html` — diseño del panel; recibe `window.DATOS`, `window.APAGADO` y `window.FIRMA`.
@@ -25,7 +26,9 @@ Mod de Claude Code (plugin de *function hooks*): un panel al costado del chat co
 ## Decisiones
 - El panel es una **imagen**: el diseño (clip-path, franjas, kanji) no se puede hacer con los elementos de texto de Claude Code, así que se renderiza el HTML con Edge/Chrome `--headless` y se muestra el PNG. Se capturan dos versiones (normal y «apagada») y se alternan para el parpadeo.
 - Carpeta del estado: opción `carpeta` → variable `CONSEJO_AGENTES_CARPETA` → `$CLAUDE_CONFIG_DIR/consejo` → `~/.claude/consejo`. Nada de rutas fijas de usuario.
-- Navegador: opción `navegador` o se busca en las rutas típicas de Windows, macOS y Linux.
+- Navegador: opción `navegador` o se busca en las rutas típicas de Windows, macOS y Linux. Se ejecuta con `$.process.run([navegador, ...args])`: según los tipos del motor, corre «por su vector de argumentos (no shell)», así que no hay interpretación de comillas, `&` ni `|`. Excepción de Windows: un `.bat`/`.cmd` como `argv[0]` igual lo abre `cmd.exe`, por eso en Windows solo se acepta una ruta terminada en `.exe`. Ningún argumento lleva texto de `estado.json`: solo rutas y medidas.
+- Datos de `estado.json`: se normalizan (`hooks/html.ts`, `normalizarEstado`) y se inyectan como JSON sin `<` ni U+2028/2029, con un reemplazo por función (`$&`, `$'` no se interpretan). La plantilla vuelve a validar tipos y escapa todo lo que mete como HTML.
+- Mensajes de error: la carpeta de inicio se muestra como `~`, sin el nombre de usuario.
 - Firma por defecto `CONSEJO` (genérica); cada quien pone la suya.
 - Modo demo con proyectos inventados (`tienda-web`, `app-clima`, `api-pagos`, `docs-guia`). **Nunca** usar nombres de repos reales, privados ni de terceros en la demo, el GIF o los ejemplos.
 - «Acerca de»: `/consejo acerca`, con la versión leída del `plugin.json` instalado.

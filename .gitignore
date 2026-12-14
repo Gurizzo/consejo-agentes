@@ -3,3 +3,5 @@ render/
 *.log
 .DS_Store
 node_modules/
+estado.json
+*.tmp
