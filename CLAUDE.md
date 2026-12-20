@@ -34,8 +34,8 @@ Mod de Claude Code (plugin de *function hooks*): un panel al costado del chat co
 - «Acerca de»: `/consejo acerca`, con la versión leída del `plugin.json` instalado.
 - No hace falta aviso de versión nueva propio: las actualizaciones llegan por el marketplace (`claude plugin update`).
 - Los factores `FACTOR_COLUMNAS`, `FACTOR_FILAS` y `PROPORCION_CELDA` se midieron en la app de escritorio para que la imagen ocupe el panel sin scroll.
-- Modelos (19/12/2026): la coordinadora usa Opus 5.5 y las sesiones que escriben código usan Haiku 5.5, para consumir menos límite de uso. El README lo explica; el mod solo muestra el estado y no elige modelos.
-- Ahorro de Haiku (20/12/2026): estimado sumando los tokens que Claude Code registra por sesión y aplicando la tabla de precios de la API pedido por pedido (Haiku cobra más sobre 100.000 tokens); es una estimación, no el consumo del límite de un plan.
+- Modelos (regla del 20/12/2026): Opus 5.5 coordina; Haiku 5.5 hace el código acotado (textos, estilos, dependencias, pantallas simples, pruebas); Sonnet 5.5 hace los cambios delicados (seguridad, login, cifrado, certificados, migraciones de base, concurrencia, código que borra datos o maneja cámaras). Motivo: ahí un error sale caro y cada corrección se come parte del ahorro. El README lo explica; el mod solo muestra el estado y no elige modelos.
+- Ahorro (20/12/2026): medido solo con sesiones de Haiku, sumando los tokens que Claude Code registra por sesión y aplicando la tabla de precios de la API pedido por pedido (Haiku cobra más sobre 100.000 tokens); es una estimación, no el consumo del límite de un plan. Sonnet 5.5 no tiene medición de sesiones reales todavía.
 - El README describe el proceso (coordinadora, una sesión por repo, auditor, persona decide). Si cambia el flujo, actualizarlo.
 
 ## Cómo regenerar el GIF
