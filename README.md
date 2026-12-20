@@ -44,14 +44,17 @@ El panel muestra un trabajo que se reparte así:
 | Rol | Modelo | Por qué |
 |---|---|---|
 | Coordinadora (PO) | Opus 5.5 (`claude-opus-5-5`) | Planifica, revisa los PR y decide. Es donde hace falta más criterio. |
-| Sesiones que escriben código | Haiku 5.5 (`claude-haiku-5-5`) | Reciben un pedido acotado y cada token cuesta menos (ver abajo). |
-| Auditor (solo lectura) | No se fija en este documento | No escribe código ni cambia nada, así que la regla de Haiku no le aplica. |
+| Código acotado (textos, estilos, dependencias, pantallas simples, pruebas) | Haiku 5.5 (`claude-haiku-5-5`) | Pedidos chicos y de bajo riesgo. Cada token cuesta menos (ver abajo). |
+| Cambios delicados (seguridad, login, cifrado, certificados, migraciones, concurrencia, código que borra datos o maneja cámaras) | Sonnet 5.5 (`claude-sonnet-5-5`) | Ahí un error sale caro, y cada corrección se come parte del ahorro. |
+| Auditor (solo lectura) | No se fija en este documento | No escribe código ni cambia nada, así que estas reglas no le aplican. |
 
-**Cuánto se ahorra.** Medido en 7 sesiones de Haiku 5.5 del 19 y 20/12/2026: 1.494 pedidos al modelo y unos 348 millones de tokens, casi todos (98 %) lecturas de caché. A precio de lista de la API, esos tokens cuestan un 82 % menos con Haiku 5.5 que con Opus 5.5 (5,6 veces menos). Por sesión, el ahorro va del 82 % al 90 %.
+**Cuánto se ahorra.** Medido solo en sesiones con Haiku 5.5: 7 sesiones del 19 y 20/12/2026, con 1.494 pedidos al modelo y unos 348 millones de tokens, casi todos (98 %) lecturas de caché. A precio de lista de la API, esos tokens cuestan un 82 % menos con Haiku 5.5 que con Opus 5.5 (5,6 veces menos). Por sesión, el ahorro va del 82 % al 90 %.
+
+Sonnet 5.5 cuesta la mitad que Opus 5.5 por token a precio de lista, en entrada, en salida y en lectura de caché. La tabla oficial marca las lecturas de caché de ambos en 0,05 veces el precio base, así que la proporción se mantiene. Todavía no hay medición de sesiones reales con Sonnet, así que no hay un ahorro combinado.
 
 Cómo se midió: se sumaron los tokens que Claude Code registra en cada sesión y se aplicó la [tabla de precios oficial](https://platform.claude.com/docs/en/about-claude/pricing), pedido por pedido, porque Haiku 5.5 cobra más cuando el pedido supera los 100.000 tokens (acá, el 97 % de los pedidos).
 
-Límites: es una estimación que supone que Opus habría usado los mismos tokens; no se repitió el trabajo con los dos modelos. Son precios de la API al 20/12/2026, no el consumo del límite de un plan. No incluye a la coordinadora ni al auditor. No mide calidad: por eso se mantienen las pruebas y la auditoría.
+Límites: es una estimación que supone que Opus habría usado los mismos tokens; no se repitió el trabajo con los dos modelos. Son precios de la API al 20/12/2026, no el consumo del límite de un plan. No incluye a la coordinadora, al auditor ni a las sesiones con Sonnet 5.5. No mide calidad: por eso se mantienen las pruebas y la auditoría.
 
 Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente en la [documentación de modelos](https://code.claude.com/docs/en/model-config). Haiku 5.5 requiere Claude Code 2.1.293 o posterior.
 
@@ -62,10 +65,11 @@ Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente 
   ```markdown
   ## Modelos
   - Esta sesión usa Opus 5.5 (`claude-opus-5-5`).
-  - Las sesiones hijas que escriben código usan Haiku 5.5 (`claude-haiku-5-5`): al lanzarlas, indicá `haiku`.
+  - El código acotado va con Haiku 5.5 (`claude-haiku-5-5`): al lanzarlo, indicá `haiku`.
+  - Los cambios delicados van con Sonnet 5.5 (`claude-sonnet-5-5`): al lanzarlo, indicá `sonnet`.
   ```
 
-- En un agente de `.claude/agents/*.md`, el campo `model` (ejemplo de sintaxis, para un agente que escribe código):
+- En un agente de `.claude/agents/*.md`, el campo `model` (ejemplo de sintaxis, para un agente de código acotado; para cambios delicados, el mismo archivo con `model: claude-sonnet-5-5`):
 
   ```markdown
   ---
@@ -75,7 +79,7 @@ Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente 
   ---
   ```
 
-  En el archivo, el campo acepta un alias (`sonnet`, `opus`, `haiku`, `fable`), un ID completo o `inherit`. **Ojo:** cuando Claude invoca un subagente con la herramienta Agent, el parámetro `model` acepta solo un alias. Por eso, para que un subagente corra en Haiku 5.5, usá el alias `haiku` al invocarlo, o definí el modelo en su archivo, donde vale el ID completo. Más detalles en la [documentación de subagentes](https://code.claude.com/docs/en/sub-agents).
+  En el archivo, el campo acepta un alias (`sonnet`, `opus`, `haiku`, `fable`), un ID completo o `inherit`. **Ojo:** cuando Claude invoca un subagente con la herramienta Agent, el parámetro `model` acepta solo un alias. Por eso, para que un subagente corra en Haiku 5.5 o en Sonnet 5.5, usá el alias `haiku` o `sonnet` al invocarlo, o definí el modelo en su archivo, donde vale el ID completo. Más detalles en la [documentación de subagentes](https://code.claude.com/docs/en/sub-agents).
 
 El mod **no elige ni cambia modelos**: solo muestra el estado de cada sesión.
 
