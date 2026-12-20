@@ -32,7 +32,7 @@ Estados de cada sesión:
 
 El panel muestra un trabajo que se reparte así:
 
-1. **La coordinadora** (la sesión «PO») relee el pedido, mira qué repos están afectados y arma un plan.
+1. **La coordinadora** (la sesión «PO») releva el pedido, mira qué repos están afectados y arma un plan.
 2. **Una sesión por repo**, cada una con contexto nuevo y en su propio worktree, para que los cambios no se pisen entre sí. Cada sesión termina con un PR que incluye qué se probó.
 3. **Un auditor de solo lectura** revisa los PR de repos públicos o sensibles antes de que llegue a la persona. No edita nada: solo da un dictamen, y si encuentra un problema bloqueante, vuelve a la sesión del repo para que lo arregle.
 4. **La última palabra es de la persona**: ella revisa, decide y hace el merge.
@@ -62,7 +62,7 @@ Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente 
   ```markdown
   ## Modelos
   - Esta sesión usa Opus 5.5 (`claude-opus-5-5`).
-  - Las sesiones hijas que escriben código usan Haiku 5.5 (`claude-haiku-5-5`): al lanzarlas, indicá ese modelo.
+  - Las sesiones hijas que escriben código usan Haiku 5.5 (`claude-haiku-5-5`): al lanzarlas, indicá `haiku`.
   ```
 
 - En un agente de `.claude/agents/*.md`, el campo `model` (ejemplo de sintaxis, para un agente que escribe código):
@@ -75,7 +75,7 @@ Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente 
   ---
   ```
 
-  El campo acepta un alias (`sonnet`, `opus`, `haiku`, `fable`), un ID completo o `inherit`. Más detalles en la [documentación de subagentes](https://code.claude.com/docs/en/sub-agents).
+  En el archivo, el campo acepta un alias (`sonnet`, `opus`, `haiku`, `fable`), un ID completo o `inherit`. **Ojo:** cuando Claude invoca un subagente con la herramienta Agent, el parámetro `model` acepta solo un alias. Por eso, para que un subagente corra en Haiku 5.5, usá el alias `haiku` al invocarlo, o definí el modelo en su archivo, donde vale el ID completo. Más detalles en la [documentación de subagentes](https://code.claude.com/docs/en/sub-agents).
 
 El mod **no elige ni cambia modelos**: solo muestra el estado de cada sesión.
 
