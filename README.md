@@ -28,6 +28,51 @@ Estados de cada sesión:
 | `esperando` | marrón | en cola o esperando algo externo |
 | `libre` | punteado | cuadro vacío (se completa solo hasta 4) |
 
+## Cómo trabajo con esto
+
+El panel muestra un trabajo que se reparte así:
+
+1. **La coordinadora** (la sesión «PO») relee el pedido, mira qué repos están afectados y arma un plan.
+2. **Una sesión por repo**, cada una con contexto nuevo y en su propio worktree, para que los cambios no se pisen entre sí. Cada sesión termina con un PR que incluye qué se probó.
+3. **Un auditor de solo lectura** revisa los PR de repos públicos o sensibles antes de que llegue a la persona. No edita nada: solo da un dictamen, y si encuentra un problema bloqueante, vuelve a la sesión del repo para que lo arregle.
+4. **La última palabra es de la persona**: ella revisa, decide y hace el merge.
+
+**Caso real** (sin nombrar el repo): en una app de escritorio propia, el auditor encontró que un ajuste mal escrito, `true` en lugar de un número de días, hacía que se borraran casi todas las fotos guardadas. Se corrigió y se sumaron pruebas antes de publicar la versión.
+
+## Qué modelo usa cada sesión
+
+| Rol | Modelo | Por qué |
+|---|---|---|
+| Coordinadora (PO) | Opus 5.5 (`claude-opus-5-5`) | Planifica, revisa los PR y decide. Es donde hace falta más criterio. |
+| Sesiones que escriben código | Haiku 5.5 (`claude-haiku-5-5`) | Reciben un pedido acotado y consumen menos del límite de uso. |
+| Auditor (solo lectura) | No se fija en este documento | No escribe código ni cambia nada, así que la regla de Haiku no le aplica. |
+
+No hay cifras de ahorro: no se midieron. Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente en la [documentación de modelos](https://code.claude.com/docs/en/model-config). Haiku 5.5 requiere Claude Code 2.1.293 o posterior.
+
+**Cómo configurarlo:**
+
+- En el `CLAUDE.md` de la coordinadora, un texto corto para copiar:
+
+  ```markdown
+  ## Modelos
+  - Esta sesión usa Opus 5.5 (`claude-opus-5-5`).
+  - Las sesiones hijas que escriben código usan Haiku 5.5 (`claude-haiku-5-5`): al lanzarlas, indicá ese modelo.
+  ```
+
+- En un agente de `.claude/agents/*.md`, el campo `model` (ejemplo de sintaxis, para un agente que escribe código):
+
+  ```markdown
+  ---
+  name: programador
+  description: Implementa un pedido acotado y abre un PR con pruebas
+  model: claude-haiku-5-5
+  ---
+  ```
+
+  El campo acepta un alias (`sonnet`, `opus`, `haiku`, `fable`), un ID completo o `inherit`. Más detalles en la [documentación de subagentes](https://code.claude.com/docs/en/sub-agents).
+
+El mod **no elige ni cambia modelos**: solo muestra el estado de cada sesión.
+
 ## Instalación
 
 Desde una consola (PowerShell, Terminal o la de tu sistema), con Claude Code instalado:

@@ -38,6 +38,8 @@ Mod de Claude Code (plugin de *function hooks*): un panel al costado del chat co
 ## Cómo regenerar el GIF
 Renderizar `assets/plantilla.html` con cada escena de `hooks/demo.ts` (normal y apagada) usando Edge headless a 560 × 782 y armar el GIF con Pillow (700 ms por cuadro mientras parpadea, 3 s en la escena final). Revisar cada cuadro antes de commitear: nada de nombres reales, rutas de usuario ni emails.
 
+- Modelos (19/12/2026): la coordinadora usa Opus 5.5 y las sesiones que escriben código usan Haiku 5.5, porque una sesión hija con Opus llegó al límite semanal. El README lo explica; el mod solo muestra el estado y no elige modelos.
+- El README describe el proceso (coordinadora, una sesión por repo, auditor, persona decide). Si cambia el flujo, actualizarlo.
+
 ## Pendientes
-- Tarjeta en el portfolio (`Gurizzo/Portfolio`, `src/data.js`).
 - Release v1.0.0 si se quiere listar versiones en GitHub.
