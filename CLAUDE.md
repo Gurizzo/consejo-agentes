@@ -34,10 +34,12 @@ Mod de Claude Code (plugin de *function hooks*): un panel al costado del chat co
 - «Acerca de»: `/consejo acerca`, con la versión leída del `plugin.json` instalado.
 - No hace falta aviso de versión nueva propio: las actualizaciones llegan por el marketplace (`claude plugin update`).
 - Los factores `FACTOR_COLUMNAS`, `FACTOR_FILAS` y `PROPORCION_CELDA` se midieron en la app de escritorio para que la imagen ocupe el panel sin scroll.
+- Modelos (19/12/2026): la coordinadora usa Opus 5.5 y las sesiones que escriben código usan Haiku 5.5, para consumir menos límite de uso. El README lo explica; el mod solo muestra el estado y no elige modelos.
+- Ahorro de Haiku (20/12/2026): estimado sumando los tokens que Claude Code registra por sesión y aplicando la tabla de precios de la API pedido por pedido (Haiku cobra más sobre 100.000 tokens); es una estimación, no el consumo del límite de un plan.
+- El README describe el proceso (coordinadora, una sesión por repo, auditor, persona decide). Si cambia el flujo, actualizarlo.
 
 ## Cómo regenerar el GIF
 Renderizar `assets/plantilla.html` con cada escena de `hooks/demo.ts` (normal y apagada) usando Edge headless a 560 × 782 y armar el GIF con Pillow (700 ms por cuadro mientras parpadea, 3 s en la escena final). Revisar cada cuadro antes de commitear: nada de nombres reales, rutas de usuario ni emails.
 
 ## Pendientes
-- Tarjeta en el portfolio (`Gurizzo/Portfolio`, `src/data.js`).
 - Release v1.0.0 si se quiere listar versiones en GitHub.
