@@ -47,7 +47,7 @@ El panel muestra un trabajo que se reparte así:
 | Sesiones que escriben código | Haiku 5.5 (`claude-haiku-5-5`) | Reciben un pedido acotado y cada token cuesta menos (ver abajo). |
 | Auditor (solo lectura) | No se fija en este documento | No escribe código ni cambia nada, así que la regla de Haiku no le aplica. |
 
-**Cuánto se ahorra.** Medido en 7 sesiones de Haiku 5.5 del 19 y 20/12/2026: 1.494 pedidos al modelo y unos 348 millones de tokens, casi todos (98 %) lecturas de caché. A precio de lista de la API, costaron un 82 % menos de lo que costarían esos mismos tokens con Opus 5.5 (5,6 veces menos). Por sesión, el ahorro va del 82 % al 90 %.
+**Cuánto se ahorra.** Medido en 7 sesiones de Haiku 5.5 del 19 y 20/12/2026: 1.494 pedidos al modelo y unos 348 millones de tokens, casi todos (98 %) lecturas de caché. A precio de lista de la API, esos tokens cuestan un 82 % menos con Haiku 5.5 que con Opus 5.5 (5,6 veces menos). Por sesión, el ahorro va del 82 % al 90 %.
 
 Cómo se midió: se sumaron los tokens que Claude Code registra en cada sesión y se aplicó la [tabla de precios oficial](https://platform.claude.com/docs/en/about-claude/pricing), pedido por pedido, porque Haiku 5.5 cobra más cuando el pedido supera los 100.000 tokens (acá, el 97 % de los pedidos).
 
