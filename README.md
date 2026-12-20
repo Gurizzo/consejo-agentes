@@ -37,17 +37,23 @@ El panel muestra un trabajo que se reparte así:
 3. **Un auditor de solo lectura** revisa los PR de repos públicos o sensibles antes de que llegue a la persona. No edita nada: solo da un dictamen, y si encuentra un problema bloqueante, vuelve a la sesión del repo para que lo arregle.
 4. **La última palabra es de la persona**: ella revisa, decide y hace el merge.
 
-**Caso real** (sin nombrar el repo): en una app de escritorio propia, el auditor encontró que un ajuste mal escrito, `true` en lugar de un número de días, hacía que se borraran casi todas las fotos guardadas. Se corrigió y se sumaron pruebas antes de publicar la versión.
+**Caso real** (sin nombrar el repo): en una app de escritorio propia, el auditor encontró que un ajuste mal escrito, `true` en lugar de un número de días, habría borrado casi todas las fotos guardadas. Se encontró antes de publicar: se corrigió y se sumaron pruebas.
 
 ## Qué modelo usa cada sesión
 
 | Rol | Modelo | Por qué |
 |---|---|---|
 | Coordinadora (PO) | Opus 5.5 (`claude-opus-5-5`) | Planifica, revisa los PR y decide. Es donde hace falta más criterio. |
-| Sesiones que escriben código | Haiku 5.5 (`claude-haiku-5-5`) | Reciben un pedido acotado y consumen menos del límite de uso. |
+| Sesiones que escriben código | Haiku 5.5 (`claude-haiku-5-5`) | Reciben un pedido acotado y cada token cuesta menos (ver abajo). |
 | Auditor (solo lectura) | No se fija en este documento | No escribe código ni cambia nada, así que la regla de Haiku no le aplica. |
 
-No hay cifras de ahorro: no se midieron. Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente en la [documentación de modelos](https://code.claude.com/docs/en/model-config). Haiku 5.5 requiere Claude Code 2.1.293 o posterior.
+**Cuánto se ahorra.** Medido en 7 sesiones de Haiku 5.5 del 19 y 20/12/2026: 1.494 pedidos al modelo y unos 348 millones de tokens, casi todos (98 %) lecturas de caché. A precio de lista de la API, costaron un 82 % menos de lo que costarían esos mismos tokens con Opus 5.5 (5,6 veces menos). Por sesión, el ahorro va del 82 % al 90 %.
+
+Cómo se midió: se sumaron los tokens que Claude Code registra en cada sesión y se aplicó la [tabla de precios oficial](https://platform.claude.com/docs/en/about-claude/pricing), pedido por pedido, porque Haiku 5.5 cobra más cuando el pedido supera los 100.000 tokens (acá, el 97 % de los pedidos).
+
+Límites: es una estimación que supone que Opus habría usado los mismos tokens; no se repitió el trabajo con los dos modelos. Son precios de la API al 20/12/2026, no el consumo del límite de un plan. No incluye a la coordinadora ni al auditor. No mide calidad: por eso se mantienen las pruebas y la auditoría.
+
+Los nombres de modelos cambian con el tiempo, así que revisá la lista vigente en la [documentación de modelos](https://code.claude.com/docs/en/model-config). Haiku 5.5 requiere Claude Code 2.1.293 o posterior.
 
 **Cómo configurarlo:**
 
